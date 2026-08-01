@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Does she love me?</title>
+<style>
+  :root{
+    --blush: #ffe3e9;
+    --rose: #ff5c8a;
+    --plum: #6b2140;
+    --cream: #fff7f3;
+    --gold: #f5b942;
+  }
+
+  *{ box-sizing: border-box; }
+
+  html, body{
+    margin:0;
+    padding:0;
+    height:100%;
+    overflow:hidden;
+    background: radial-gradient(circle at 20% 20%, var(--blush), var(--cream) 60%);
+    font-family: 'Georgia', 'Iowan Old Style', serif;
+    color: var(--plum);
+  }
+
+  .bg-heart{
+    position: fixed;
+    top: 110vh;
+    font-size: 2rem;
+    opacity: 0.35;
+    animation: rise linear forwards;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  @keyframes rise{
+    to{ transform: translateY(-130vh) rotate(25deg); opacity: 0; }
+  }
+
+  .stage{
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 24px;
+    z-index: 1;
+  }
+
+  .eyebrow{
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    font-size: 0.85rem;
+    color: var(--rose);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-weight: 700;
+    margin-bottom: 14px;
+  }
+
+  h1{
+    font-size: clamp(2.6rem, 8vw, 4.6rem);
+    font-weight: normal;
+    margin: 0 0 12px 0;
+    line-height: 1.15;
+  }
+
+  .sub{
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-size: 1.15rem;
+    color: #a15a72;
+    margin-bottom: 56px;
+    max-width: 480px;
+  }
+
+  .choices{
+    position: relative;
+    display: flex;
+    gap: 32px;
+    align-items: center;
+    justify-content: center;
+  }
+
+  button{
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-size: 1.5rem;
+    font-weight: 700;
+    padding: 24px 52px;
+    border-radius: 999px;
+    border: none;
+    cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  #yes{
+    background: var(--rose);
+    color: white;
+    box-shadow: 0 10px 26px rgba(255, 92, 138, 0.4);
+  }
+
+  #yes:hover{
+    transform: scale(1.08);
+    box-shadow: 0 14px 32px rgba(255, 92, 138, 0.5);
+  }
+
+  #no{
+    background: white;
+    color: var(--plum);
+    border: 3px solid #e3a9bc;
+    position: relative;
+    z-index: 5;
+  }
+
+  #no.roaming{
+    position: fixed;
+  }
+
+  .grew{
+    animation: pulse 0.4s ease;
+  }
+
+  @keyframes pulse{
+    0%{ transform: scale(1) rotate(0deg); }
+    50%{ transform: scale(1.2) rotate(8deg); }
+    100%{ transform: scale(1) rotate(0deg); }
+  }
+
+  .taunt{
+    position: fixed;
+    bottom: 90px;
+    left: 0;
+    right: 0;
+    text-align: center;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: var(--rose);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    z-index: 6;
+  }
+
+  .taunt.show{ opacity: 1; }
+
+  .counter{
+    position: fixed;
+    bottom: 30px;
+    left: 0;
+    right: 0;
+    text-align: center;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-size: 0.9rem;
+    color: #c17b93;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    z-index: 6;
+  }
+
+  .counter.show{ opacity: 1; }
+
+  /* Final screen */
+  .final{
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  .final.show{ display: flex; }
+  .question{ display: flex; flex-direction: column; align-items: center; }
+
+  .final h1{
+    font-size: clamp(2.6rem, 8vw, 4.6rem);
+    color: var(--rose);
+  }
+
+  .final p{
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    color: #a15a72;
+    max-width: 460px;
+    line-height: 1.6;
+    font-size: 1.15rem;
+  }
+
+  .stats{
+    margin-top: 20px;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: white;
+    border-radius: 16px;
+    padding: 16px 24px;
+    box-shadow: 0 8px 24px rgba(255,92,138,0.15);
+    font-size: 0.95rem;
+    color: var(--plum);
+  }
+
+  .stats b{ color: var(--rose); }
+
+  .heart{
+    font-size: 4.5rem;
+    margin-bottom: 16px;
+    animation: beat 1.1s ease-in-out infinite;
+  }
+
+  @keyframes beat{
+    0%, 100%{ transform: scale(1); }
+    50%{ transform: scale(1.2); }
+  }
+
+  .confetti{
+    position: fixed;
+    top: -10px;
+    font-size: 1.8rem;
+    pointer-events: none;
+    animation: fall linear forwards;
+    z-index: 10;
+  }
+
+  @keyframes fall{
+    to{
+      transform: translateY(110vh) rotate(360deg);
+      opacity: 0.3;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .heart, .grew, .confetti, .bg-heart{ animation: none; }
+  }
+
+  @media (max-width: 480px){
+    button{ font-size: 1.15rem; padding: 18px 32px; }
+  }
+</style>
+</head>
+<body>
+
+<div id="bgHearts"></div>
+
+<div class="stage" id="stage">
+
+  <div class="question" id="question">
+    <div class="eyebrow">A Very Scientific Quiz</div>
+    <h1>Do you love me Nazia?? 🥺</h1>
+    <div class="sub">Choose wisely. One of these buttons has commitment issues.</div>
+    <div class="choices">
+      <button id="yes">YES, obviously 💘</button>
+      <button id="no">nah 🙅</button>
+    </div>
+  </div>
+
+  <div class="final" id="final">
+    <div class="heart">💗</div>
+    <h1>SEE?! I told you.</h1>
+    <p>I knew you would never say no. I know you love me too and 'No' can never be an answer.You are a legend</p>
+    <div class="stats" id="stats"></div>
+  </div>
+
+  <div class="taunt" id="taunt"></div>
+  <div class="counter" id="counter"></div>
+
+</div>
+
+<script>
+  const noBtn = document.getElementById('no');
+  const yesBtn = document.getElementById('yes');
+  const question = document.getElementById('question');
+  const finalScreen = document.getElementById('final');
+  const taunt = document.getElementById('taunt');
+  const counter = document.getElementById('counter');
+  const statsBox = document.getElementById('stats');
+  const bgHearts = document.getElementById('bgHearts');
+
+  let dodgeCount = 0;
+  const startTime = Date.now();
+
+  const taunts = [
+    "nice try 😏",
+    "absolutely not",
+    "she says hi btw 👋",
+    "the button said no, not me",
+    "getting warmer? (still no)",
+    "this is embarrassing for you",
+    "my legs are faster than your excuses",
+    "she's worth the chase, keep going 😌",
+    "statistically improbable",
+    "the council has rejected your appeal",
+    "even the button believes in you 💪",
+    "okay this is just sad now (affectionately)",
+    "one does not simply click 'no'",
+    "denied. try 'yes' instead 😇"
+  ];
+
+  function randomHeart(){
+    const el = document.createElement('div');
+    el.className = 'bg-heart';
+    const emojis = ['💗','💓','💞','💕','🩷'];
+    el.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+    el.style.left = Math.random() * 100 + 'vw';
+    const duration = 6 + Math.random() * 6;
+    el.style.animationDuration = duration + 's';
+    el.style.fontSize = (1.2 + Math.random() * 1.8) + 'rem';
+    bgHearts.appendChild(el);
+    setTimeout(() => el.remove(), duration * 1000 + 500);
+  }
+  setInterval(randomHeart, 900);
+  for(let i=0;i<5;i++) setTimeout(randomHeart, i * 300);
+
+  function placeNoRandomly(){
+    if(!noBtn.classList.contains('roaming')){
+      // lock in current on-screen position first, so it doesn't jump on the first dodge
+      const rect = noBtn.getBoundingClientRect();
+      noBtn.style.left = rect.left + 'px';
+      noBtn.style.top = rect.top + 'px';
+      noBtn.classList.add('roaming');
+    }
+
+    const margin = 24;
+    const btnW = noBtn.offsetWidth || 140;
+    const btnH = noBtn.offsetHeight || 56;
+
+    const maxX = window.innerWidth - btnW - margin;
+    const maxY = window.innerHeight - btnH - margin;
+
+    const yesRect = yesBtn.getBoundingClientRect();
+    const padding = 40;
+
+    let x, y, tries = 0;
+    do{
+      x = Math.random() * (maxX - margin) + margin;
+      y = Math.random() * (maxY - margin) + margin;
+      tries++;
+    } while(
+      tries < 20 &&
+      x < yesRect.right + padding && x + btnW > yesRect.left - padding &&
+      y < yesRect.bottom + padding && y + btnH > yesRect.top - padding
+    );
+
+    noBtn.style.left = x + 'px';
+    noBtn.style.top = y + 'px';
+  }
+
+  function shrinkNo(){
+    // gets a little smaller each time, down to a floor, for extra chaos
+    const scale = Math.max(0.55, 1 - dodgeCount * 0.03);
+    noBtn.style.transform = `scale(${scale})`;
+  }
+
+  function dodge(){
+    dodgeCount++;
+    placeNoRandomly();
+    shrinkNo();
+
+    noBtn.classList.remove('grew');
+    void noBtn.offsetWidth; // restart animation
+    noBtn.classList.add('grew');
+
+    taunt.textContent = taunts[Math.min(dodgeCount - 1, taunts.length - 1)] || taunts[taunts.length - 1];
+    taunt.classList.add('show');
+
+    counter.textContent = `attempts to say no: ${dodgeCount} · success rate: 0%`;
+    counter.classList.add('show');
+
+    if(dodgeCount === 5){
+      taunt.textContent = "ok wow you're really committed to this 😭";
+    }
+    if(dodgeCount === 10){
+      taunt.textContent = "achievement unlocked: certified button chaser 🏆";
+    }
+    if(dodgeCount >= 15){
+      taunt.textContent = "just click yes, it's right there 🥲";
+    }
+  }
+
+  noBtn.addEventListener('mouseenter', dodge);
+  noBtn.addEventListener('click', (e) => {
+    e.preventDefault();
+    dodge();
+  });
+  noBtn.addEventListener('touchstart', (e) => {
+    e.preventDefault();
+    dodge();
+  });
+
+  function launchConfetti(){
+    const emojis = ['💕','💖','🌸','✨','💗','🎉','🥳'];
+    for(let i = 0; i < 36; i++){
+      const el = document.createElement('div');
+      el.className = 'confetti';
+      el.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+      el.style.left = Math.random() * 100 + 'vw';
+      el.style.animationDuration = (2.5 + Math.random() * 2) + 's';
+      el.style.animationDelay = (Math.random() * 0.6) + 's';
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 5000);
+    }
+  }
+
+  yesBtn.addEventListener('click', () => {
+    const seconds = Math.max(1, Math.round((Date.now() - startTime) / 1000));
+    question.style.display = 'none';
+    taunt.classList.remove('show');
+    counter.classList.remove('show');
+    finalScreen.classList.add('show');
+    launchConfetti();
+
+    statsBox.innerHTML = `
+      Times you chased the "no" button: <b>${dodgeCount}</b><br>
+      Time wasted resisting the truth: <b>${seconds}s</b><br>
+      Final verdict: <b>100% smitten</b>
+    `;
+  });
+
+  window.addEventListener('resize', () => {
+    if(noBtn.style.left) placeNoRandomly();
+  });
+</script>
+
+</body>
+</html>
